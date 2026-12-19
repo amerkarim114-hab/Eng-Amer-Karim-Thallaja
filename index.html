@@ -395,11 +395,11 @@
 
   /* ---------- scene ---------- */
   var cv = $('scene'), S = cv.getContext('2d');
-  var t = 0, drops = [], motes = [];
+  var t = 0, drops = [], motes = [], notes = [], magnets = [];
 
   function resize(){
     var w = cv.clientWidth || 1040;
-    var h = Math.max(300, Math.min(460, Math.round(w * 0.4)));
+    var h = Math.max(300, Math.min(470, Math.round(w * 0.42)));
     var dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = Math.round(w * dpr);
     cv.height = Math.round(h * dpr);
@@ -411,105 +411,28 @@
 
   function seed(){
     drops = [];
-    for(var i=0;i<7;i++){
-      drops.push({ x: Math.random()*cv._w, y: Math.random()*cv._h*0.5, r: 1.5 + Math.random()*2.6, v: 0.06 + Math.random()*0.16, ph: Math.random()*6.28 });
+    for(var i=0;i<6;i++){
+      drops.push({ x: Math.random(), y: Math.random()*0.55, r: 1.2 + Math.random()*2.0, v: 0.0007 + Math.random()*0.0016, ph: Math.random()*6.28 });
     }
     motes = [];
-    for(var j=0;j<26;j++){
-      motes.push({ x: Math.random()*cv._w, y: Math.random()*cv._h, v: 0.12 + Math.random()*0.35, a: 0.05 + Math.random()*0.18 });
+    for(var j=0;j<22;j++){
+      motes.push({ x: Math.random(), y: Math.random(), v: 0.0006 + Math.random()*0.0016, a: 0.05 + Math.random()*0.16 });
     }
+    notes = [
+      {x:0.10,y:0.10,w:0.115,h:0.155,rot:-0.05,col:'#f7ecc9',pin:'#cf4b3f',lines:3},
+      {x:0.27,y:0.055,w:0.095,h:0.125,rot:0.045,col:'#cfe3f4',pin:'#3d7cc0',lines:2},
+      {x:0.42,y:0.125,w:0.135,h:0.115,rot:-0.02,col:'#f8dcab',pin:'#dda233',lines:3},
+      {x:0.60,y:0.06,w:0.085,h:0.135,rot:0.07,col:'#d9efcd',pin:'#5d9c50',lines:2},
+      {x:0.71,y:0.145,w:0.105,h:0.10,rot:-0.07,col:'#f1d8e4',pin:'#bd5a88',lines:2}
+    ];
+    magnets = [
+      {x:0.09,y:0.325,c:'#e0574a'},{x:0.20,y:0.315,c:'#4a83df'},{x:0.30,y:0.335,c:'#e2b13c'},
+      {x:0.52,y:0.315,c:'#57ab68'},{x:0.63,y:0.335,c:'#b063d8'},{x:0.76,y:0.32,c:'#e0763a'},
+      {x:0.86,y:0.34,c:'#4bb0ae'}
+    ];
   }
 
-  function draw(){
-    var W = cv._w, H = cv._h;
-    t += 0.016;
-
-    /* dark kitchen wall */
-    var g = S.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#0d1218');
-    g.addColorStop(1,'#05070a');
-    S.fillStyle = g;
-    S.fillRect(0,0,W,H);
-
-    /* floor line */
-    S.fillStyle = '#0d1116';
-    S.fillRect(0, H*0.86, W, H*0.14);
-
-    /* fridge body */
-    var fx = W*0.12, fy = H*0.06, fw = W*0.76, fh = H*0.82;
-    var steel = S.createLinearGradient(fx,0,fx+fw,0);
-    steel.addColorStop(0,'#4b545f');
-    steel.addColorStop(0.3,'#818c99');
-    steel.addColorStop(0.55,'#5e6874');
-    steel.addColorStop(1,'#39414a');
-    S.save();
-    S.shadowColor='rgba(0,0,0,.65)';
-    S.shadowBlur=26;
-    S.fillStyle = steel;
-    roundRect(fx,fy,fw,fh,12);
-    S.fill();
-    S.restore();
-    S.strokeStyle='rgba(8,10,13,.75)'; S.lineWidth=2;
-    roundRect(fx,fy,fw,fh,12); S.stroke();
-
-    /* door split */
-    S.strokeStyle = 'rgba(12,15,18,.8)';
-    S.lineWidth = 3;
-    S.beginPath();
-    S.moveTo(fx, fy + fh*0.34);
-    S.lineTo(fx+fw, fy + fh*0.34);
-    S.stroke();
-
-    /* handles */
-    S.fillStyle = '#d3dbe3';
-    roundRect(fx + fw*0.86, fy + fh*0.12, 7, fh*0.16, 4); S.fill();
-    roundRect(fx + fw*0.86, fy + fh*0.42, 7, fh*0.2, 4); S.fill();
-    S.fillStyle='rgba(255,255,255,.18)';
-    roundRect(fx + fw*0.055, fy + fh*0.05, fw*0.03, fh*0.24, 6); S.fill();
-
-    /* light seeping under the door */
-    var pulse = 0.55 + Math.sin(t*1.1)*0.08 + Math.sin(t*2.7)*0.03;
-    var lg = S.createLinearGradient(0, H*0.88, 0, H*0.98);
-    lg.addColorStop(0, 'rgba(255,226,160,' + (0.48*pulse).toFixed(3) + ')');
-    lg.addColorStop(1, 'rgba(255,214,140,0)');
-    S.fillStyle = lg;
-    S.fillRect(fx, H*0.88, fw, H*0.12);
-
-    S.fillStyle = 'rgba(255,240,200,' + (0.85*pulse).toFixed(3) + ')';
-    S.fillRect(fx + 6, H*0.876, fw - 12, 3);
-    var spill = S.createRadialGradient(W*0.5, H*0.9, 4, W*0.5, H*0.9, fw*0.55);
-    spill.addColorStop(0,'rgba(255,222,160,' + (0.16*pulse).toFixed(3) + ')');
-    spill.addColorStop(1,'rgba(255,222,160,0)');
-    S.fillStyle = spill;
-    S.fillRect(fx, H*0.6, fw, H*0.4);
-
-    /* condensation */
-    for(var i=0;i<drops.length;i++){
-      var d = drops[i];
-      d.y += d.v;
-      if(d.y > fh*0.9){ d.y = -4; d.x = fx + Math.random()*fw; }
-      S.beginPath();
-      S.fillStyle = 'rgba(214,232,244,' + (0.12 + Math.sin(t*1.4 + d.ph)*0.05).toFixed(3) + ')';
-      S.ellipse(fx + (d.x % fw), fy + d.y, d.r, d.r*1.5, 0, 0, 6.284);
-      S.fill();
-    }
-
-    /* dust motes in the light */
-    for(var k=0;k<motes.length;k++){
-      var m = motes[k];
-      m.y -= m.v;
-      m.x += Math.sin(t*0.6 + k)*0.18;
-      if(m.y < -6){ m.y = H; m.x = Math.random()*W; }
-      S.beginPath();
-      S.fillStyle = 'rgba(255,232,180,' + m.a.toFixed(3) + ')';
-      S.arc(m.x, m.y, 1.2, 0, 6.284);
-      S.fill();
-    }
-
-    requestAnimationFrame(draw);
-  }
-
-  function roundRect(x,y,w,h,r){
+  function rr(x,y,w,h,r){
     S.beginPath();
     S.moveTo(x+r,y);
     S.arcTo(x+w,y,x+w,y+h,r);
@@ -517,6 +440,219 @@
     S.arcTo(x,y+h,x,y,r);
     S.arcTo(x,y,x+w,y,r);
     S.closePath();
+  }
+
+  function draw(){
+    var W = cv._w, H = cv._h;
+    t += 0.016;
+
+    /* ---- painted wall ---- */
+    var wall = S.createLinearGradient(0,0,0,H);
+    wall.addColorStop(0,'#e9e1d1');
+    wall.addColorStop(0.55,'#ded4c1');
+    wall.addColorStop(1,'#c8bda8');
+    S.fillStyle = wall;
+    S.fillRect(0,0,W,H);
+
+    /* lamp glow on the wall, top-right */
+    var lamp = S.createRadialGradient(W*0.82,H*0.02,8,W*0.82,H*0.02,H*0.95);
+    lamp.addColorStop(0,'rgba(255,244,214,.85)');
+    lamp.addColorStop(0.45,'rgba(255,238,200,.22)');
+    lamp.addColorStop(1,'rgba(255,238,200,0)');
+    S.fillStyle = lamp;
+    S.fillRect(0,0,W,H);
+
+    /* faint plaster speckle */
+    S.fillStyle = 'rgba(120,104,80,.05)';
+    for(var i=0;i<70;i++){
+      var sx = (i*137.5)%W, sy = (i*89.3)%(H*0.9);
+      S.fillRect(sx, sy, 2, 2);
+    }
+
+    /* tiled dado behind the lower half */
+    var dadoTop = H*0.46;
+    S.fillStyle = 'rgba(232,236,238,.55)';
+    S.fillRect(0,dadoTop,W,H-dadoTop);
+    S.strokeStyle = 'rgba(150,158,164,.45)';
+    S.lineWidth = 1;
+    var tileW = Math.max(38, W/16);
+    for(var gx=0; gx<=W; gx+=tileW){
+      S.beginPath(); S.moveTo(gx,dadoTop); S.lineTo(gx,H); S.stroke();
+    }
+    for(var gy=dadoTop; gy<=H; gy+=tileW*0.62){
+      S.beginPath(); S.moveTo(0,gy); S.lineTo(W,gy); S.stroke();
+    }
+    S.strokeStyle = 'rgba(120,128,134,.5)';
+    S.beginPath(); S.moveTo(0,dadoTop); S.lineTo(W,dadoTop); S.stroke();
+
+    /* floor */
+    var floorY = H*0.855;
+    var fl = S.createLinearGradient(0,floorY,0,H);
+    fl.addColorStop(0,'#b7a894');
+    fl.addColorStop(1,'#8d7f6d');
+    S.fillStyle = fl;
+    S.fillRect(0,floorY,W,H-floorY);
+
+    /* ---- fridge geometry ---- */
+    var fx = W*0.155, fy = H*0.075, fw = W*0.63, fh = H*0.775;
+
+    /* shadow on the floor */
+    S.save();
+    S.fillStyle = 'rgba(40,32,24,.32)';
+    S.beginPath();
+    S.ellipse(fx+fw*0.55, fy+fh+8, fw*0.56, H*0.035, 0, 0, 6.284);
+    S.fill();
+    S.restore();
+
+    /* body: vertical steel gradient, light from above */
+    var steel = S.createLinearGradient(0, fy, 0, fy+fh);
+    steel.addColorStop(0,'#f2f5f7');
+    steel.addColorStop(0.10,'#dfe6ec');
+    steel.addColorStop(0.34,'#c3ccd4');
+    steel.addColorStop(0.62,'#a9b4be');
+    steel.addColorStop(0.86,'#8e99a4');
+    steel.addColorStop(1,'#78838e');
+    S.save();
+    S.shadowColor = 'rgba(30,24,18,.45)';
+    S.shadowBlur = 24;
+    S.shadowOffsetY = 6;
+    S.fillStyle = steel;
+    rr(fx,fy,fw,fh, Math.min(18, W*0.018));
+    S.fill();
+    S.restore();
+
+    /* brushed lines */
+    S.save();
+    rr(fx,fy,fw,fh, Math.min(18, W*0.018));
+    S.clip();
+    for(var b=0;b<58;b++){
+      var by = fy + (b/58)*fh;
+      S.strokeStyle = (b%3===0) ? 'rgba(255,255,255,.10)' : 'rgba(70,80,92,.05)';
+      S.lineWidth = 1;
+      S.beginPath(); S.moveTo(fx,by); S.lineTo(fx+fw,by); S.stroke();
+    }
+    /* left edge highlight, right edge shade */
+    var lh = S.createLinearGradient(fx,0,fx+fw*0.14,0);
+    lh.addColorStop(0,'rgba(255,255,255,.55)');
+    lh.addColorStop(1,'rgba(255,255,255,0)');
+    S.fillStyle = lh; S.fillRect(fx,fy,fw*0.14,fh);
+    var rh = S.createLinearGradient(fx+fw*0.82,0,fx+fw,0);
+    rh.addColorStop(0,'rgba(40,48,58,0)');
+    rh.addColorStop(1,'rgba(40,48,58,.38)');
+    S.fillStyle = rh; S.fillRect(fx+fw*0.82,fy,fw*0.18,fh);
+    S.restore();
+
+    /* outer edge */
+    S.strokeStyle = 'rgba(58,66,76,.85)';
+    S.lineWidth = 2;
+    rr(fx,fy,fw,fh, Math.min(18, W*0.018));
+    S.stroke();
+
+    /* freezer / fridge split groove */
+    var splitY = fy + fh*0.315;
+    S.strokeStyle = 'rgba(52,60,70,.75)'; S.lineWidth = 3;
+    S.beginPath(); S.moveTo(fx+3,splitY); S.lineTo(fx+fw-3,splitY); S.stroke();
+    S.strokeStyle = 'rgba(255,255,255,.5)'; S.lineWidth = 1;
+    S.beginPath(); S.moveTo(fx+3,splitY+3); S.lineTo(fx+fw-3,splitY+3); S.stroke();
+
+    /* handles */
+    function handle(hy, hh){
+      var hx = fx + fw*0.885;
+      var hg = S.createLinearGradient(hx,0,hx+9,0);
+      hg.addColorStop(0,'#fbfdff'); hg.addColorStop(0.45,'#c9d3dc'); hg.addColorStop(1,'#79838d');
+      S.fillStyle = hg;
+      rr(hx,hy,9,hh,4.5); S.fill();
+      S.strokeStyle='rgba(50,58,68,.5)'; S.lineWidth=1; rr(hx,hy,9,hh,4.5); S.stroke();
+    }
+    handle(fy + fh*0.10, fh*0.15);
+    handle(splitY + fh*0.05, fh*0.22);
+
+    /* ---- notes and magnets on the door ---- */
+    S.save();
+    rr(fx,fy,fw,fh, Math.min(18, W*0.018));
+    S.clip();
+    notes.forEach(function(n){
+      var nw = n.w*fw, nh = n.h*fh;
+      var nx = fx + n.x*fw, ny = fy + n.y*fh;
+      S.save();
+      S.translate(nx+nw/2, ny+nh/2);
+      S.rotate(n.rot);
+      S.shadowColor='rgba(30,26,20,.35)'; S.shadowBlur=7; S.shadowOffsetY=2;
+      S.fillStyle = n.col;
+      S.fillRect(-nw/2,-nh/2,nw,nh);
+      S.shadowColor='transparent';
+      /* written lines */
+      S.strokeStyle='rgba(90,84,72,.35)'; S.lineWidth=1;
+      for(var li=0; li<n.lines; li++){
+        var ly = -nh/2 + nh*0.34 + li*(nh*0.17);
+        S.beginPath(); S.moveTo(-nw/2+nw*0.14, ly); S.lineTo(nw/2-nw*0.16, ly); S.stroke();
+      }
+      /* pin */
+      S.beginPath();
+      S.fillStyle = n.pin;
+      S.arc(0, -nh/2+nh*0.14, Math.max(2.6, nw*0.045), 0, 6.284);
+      S.fill();
+      S.restore();
+    });
+    magnets.forEach(function(m){
+      var mx = fx + m.x*fw, my = fy + m.y*fh, mr = Math.max(5, fw*0.016);
+      var mg = S.createRadialGradient(mx-mr*0.4,my-mr*0.4,1,mx,my,mr);
+      mg.addColorStop(0,'rgba(255,255,255,.85)');
+      mg.addColorStop(0.35,m.c);
+      mg.addColorStop(1,'rgba(0,0,0,.35)');
+      S.beginPath();
+      S.fillStyle = mg;
+      S.arc(mx,my,mr,0,6.284);
+      S.fill();
+    });
+
+    /* condensation */
+    drops.forEach(function(d){
+      d.y += d.v;
+      if(d.y > 0.92){ d.y = 0.02; d.x = Math.random(); }
+      var dx = fx + d.x*fw, dy = fy + fh*0.36 + d.y*fh*0.6;
+      S.beginPath();
+      S.fillStyle = 'rgba(236,246,252,' + (0.16 + Math.sin(t*1.2 + d.ph)*0.06).toFixed(3) + ')';
+      S.ellipse(dx, dy, d.r, d.r*1.45, 0, 0, 6.284);
+      S.fill();
+    });
+    S.restore();
+
+    /* ---- interior light from under the door ---- */
+    var pulse = 0.82 + Math.sin(t*0.9)*0.09 + Math.sin(t*2.3)*0.03;
+    var gapY = fy + fh - 5;
+    S.fillStyle = 'rgba(12,10,8,.9)';
+    S.fillRect(fx+4, gapY, fw-8, 5);
+    S.fillStyle = 'rgba(255,244,205,' + (0.95*pulse).toFixed(3) + ')';
+    S.fillRect(fx+6, gapY+1.2, fw-12, 2.6);
+
+    /* warm spill on the floor */
+    var spill = S.createRadialGradient(fx+fw*0.5, fy+fh+10, 4, fx+fw*0.5, fy+fh+10, fw*0.62);
+    spill.addColorStop(0,'rgba(255,226,150,' + (0.42*pulse).toFixed(3) + ')');
+    spill.addColorStop(0.45,'rgba(255,220,150,' + (0.14*pulse).toFixed(3) + ')');
+    spill.addColorStop(1,'rgba(255,220,150,0)');
+    S.fillStyle = spill;
+    S.fillRect(fx-fw*0.2, fy+fh-2, fw*1.4, H-(fy+fh)+2);
+
+    /* soft glow hugging the gap */
+    var glow = S.createLinearGradient(0, gapY-26, 0, gapY+6);
+    glow.addColorStop(0,'rgba(255,230,170,0)');
+    glow.addColorStop(1,'rgba(255,230,170,' + (0.20*pulse).toFixed(3) + ')');
+    S.fillStyle = glow;
+    S.fillRect(fx+2, gapY-26, fw-4, 32);
+
+    /* ---- dust motes in the light ---- */
+    motes.forEach(function(m, k){
+      m.y -= m.v;
+      m.x += Math.sin(t*0.6 + k)*0.0006;
+      if(m.y < -0.02){ m.y = 1; m.x = Math.random(); }
+      S.beginPath();
+      S.fillStyle = 'rgba(255,244,210,' + m.a.toFixed(3) + ')';
+      S.arc(m.x*W, m.y*H, 1.2, 0, 6.284);
+      S.fill();
+    });
+
+    requestAnimationFrame(draw);
   }
 
   /* ---------- wiring ---------- */
