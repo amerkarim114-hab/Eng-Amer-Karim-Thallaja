@@ -426,9 +426,9 @@
       {x:0.71,y:0.145,w:0.105,h:0.10,rot:-0.07,col:'#f1d8e4',pin:'#bd5a88',lines:2}
     ];
     magnets = [
-      {x:0.09,y:0.325,c:'#e0574a'},{x:0.20,y:0.315,c:'#4a83df'},{x:0.30,y:0.335,c:'#e2b13c'},
-      {x:0.52,y:0.315,c:'#57ab68'},{x:0.63,y:0.335,c:'#b063d8'},{x:0.76,y:0.32,c:'#e0763a'},
-      {x:0.86,y:0.34,c:'#4bb0ae'}
+      {x:0.09,y:0.395,c:'#e0574a'},{x:0.20,y:0.385,c:'#4a83df'},{x:0.31,y:0.405,c:'#e2b13c'},
+      {x:0.53,y:0.385,c:'#57ab68'},{x:0.64,y:0.405,c:'#b063d8'},{x:0.77,y:0.39,c:'#e0763a'},
+      {x:0.87,y:0.41,c:'#4bb0ae'}
     ];
   }
 
@@ -623,8 +623,8 @@
     var gapY = fy + fh - 5;
     S.fillStyle = 'rgba(12,10,8,.9)';
     S.fillRect(fx+4, gapY, fw-8, 5);
-    S.fillStyle = 'rgba(255,244,205,' + (0.95*pulse).toFixed(3) + ')';
-    S.fillRect(fx+6, gapY+1.2, fw-12, 2.6);
+    S.fillStyle = 'rgba(255,247,214,' + (0.99*pulse).toFixed(3) + ')';
+    S.fillRect(fx+5, gapY+0.6, fw-10, 3.8);
 
     /* warm spill on the floor */
     var spill = S.createRadialGradient(fx+fw*0.5, fy+fh+10, 4, fx+fw*0.5, fy+fh+10, fw*0.62);
